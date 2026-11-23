@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="지식 캐처">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>지식 캐처</title>
+<style>
+:root{--bg:#101827;--panel:#1b2940;--panel2:#263954;--text:#f4f7fb;--muted:#a9b8cc;--accent:#72d6c2;--gold:#ffd166;--danger:#ff7373}
+*{box-sizing:border-box} body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 20% 0%,#29445e 0,#101827 48%,#0b1220 100%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;color:#102033;background:var(--accent);cursor:pointer;font-size:15px}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.secondary{background:#344963;color:#f4f7fb} button.gold{background:var(--gold)} button.danger{background:var(--danger)}
+.app{max-width:1100px;margin:auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.logo{font-size:clamp(25px,5vw,38px);font-weight:1000;letter-spacing:-1px}.logo span{color:var(--accent)}
+.pill{background:#263954;color:var(--muted);padding:8px 12px;border-radius:99px;font-size:13px}
+.screen{display:none}.screen.active{display:block}
+.panel{background:linear-gradient(145deg,rgba(38,57,84,.96),rgba(24,37,57,.97));border:1px solid #40536b;border-radius:20px;padding:20px;box-shadow:0 15px 40px #0005}
+.hero{min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#234e61,#253653 55%,#382e56);overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:#72d6c222;right:-60px;top:-90px}
+.hero h1{font-size:clamp(30px,6vw,54px);margin:0 0 8px}.hero p{color:#d2e0ed;margin:0 0 22px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.menu-grid button{min-height:58px;font-size:16px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.section-title{font-size:22px;font-weight:900;margin:0 0 14px}
+.theme-block{margin:12px 0;padding:14px;background:#18263a;border:1px solid #3b506b;border-radius:16px}
+.theme-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;font-weight:900}
+.stage-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stage-btn{background:#344963;color:white;padding:10px 4px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.stage-btn.locked{opacity:.35}.stars{color:var(--gold);letter-spacing:1px;font-size:13px}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.skin{background:#18263a;border:2px solid #40536b;border-radius:15px;padding:14px;text-align:center;cursor:pointer}
+.skin.selected{border-color:var(--accent);background:#1d3d4a}.skin .emoji{font-size:36px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{color:var(--muted);font-size:14px} select{background:#18263a;color:white;border:1px solid #50647d;border-radius:10px;padding:10px}
+#gameScreen{margin-top:4px}
+.game-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.meter{height:12px;background:#101827;border-radius:99px;overflow:hidden;margin:8px 0 12px}.meter>div{height:100%;width:0;background:linear-gradient(90deg,#72d6c2,#ffd166);transition:width .2s}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:12px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;background:linear-gradient(#142a40,#34536b 65%,#172b36);border:2px solid #50647d;border-radius:16px;touch-action:none}
+.side{display:flex;flex-direction:column;gap:10px}.side .panel{padding:14px}
+#factTitle{font-weight:900;color:var(--gold);margin-bottom:6px}#factText{font-size:14px;line-height:1.55;color:#d6e2ef;min-height:72px}
+.targets{display:grid;grid-template-columns:1fr 1fr;gap:6px}.target{background:#18263a;border-radius:9px;padding:7px;font-size:12px}
+.controls{display:flex;justify-content:center;gap:18px;margin-top:10px}.controls button{width:100px;font-size:22px;touch-action:none}
+.overlay{position:fixed;inset:0;background:#07101bdc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.overlay.show{display:flex}.dialog{width:min(520px,100%);background:#20334c;border:1px solid #60758e;border-radius:20px;padding:24px;text-align:center}
+.dialog h2{margin:0 0 8px;font-size:28px}.dialog p{color:#d0dce9;line-height:1.55}
+.bigstars{font-size:38px;color:var(--gold);margin:10px}
+.small{font-size:13px;color:var(--muted)}.hide{display:none!important}
+@media(max-width:760px){.app{padding:calc(10px + env(safe-area-inset-top)) 10px 14px}.game-layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}.app{padding:12px}.panel{padding:15px}.stage-grid{gap:5px}.stage-btn{font-size:12px;min-height:68px;padding:7px 2px}}
+@media(max-width:420px){.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.menu-grid{grid-template-columns:1fr}.stage-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">지식 <span>캐처</span></div><div class="pill" id="headerStats">⭐ 0개 · 진행 1/25</div></header>
+
+<section id="home" class="screen active">
+ <div class="panel hero"><h1>🎯 지식 캐처</h1><p>떨어지는 상식을 잡고, 새로운 지식을 모아 보세요!</p><button id="startBtn">선택한 스테이지 시작</button></div>
+ <div class="menu-grid">
+  <button class="secondary" id="stageMenuBtn">🗂️ 스테이지 선택</button>
+  <button class="secondary" id="settingsBtn">⚙️ 설정</button>
+  <button class="secondary" id="skinMenuBtn">🧺 바구니 스킨</button>
+  <button class="secondary" id="recordsBtn">🏆 나의 기록</button>
+   <button class="secondary" id="installAppBtn">📲 모바일 앱 설치</button>
+ </div>
+ <div class="stats"><span class="pill" id="selectedLabel">선택: 역사 상식 1-1</span><span class="pill" id="unlockLabel">해금: 1 / 25</span></div>
+</section>
+
+<section id="stageScreen" class="screen panel">
+ <div class="row" style="justify-content:space-between"><h2 class="section-title">스테이지 선택</h2><button class="secondary" data-home>뒤로</button></div>
+ <div id="stageList"></div>
+</section>
+
+<section id="skinScreen" class="screen panel">
+ <div class="row" style="justify-content:space-between"><h2 class="section-title">바구니 스킨 선택</h2><button class="secondary" data-home>뒤로</button></div>
+ <p class="small">별을 모으면 새로운 바구니 스킨이 해금됩니다.</p><div id="skinList" class="skin-grid"></div>
+</section>
+
+<section id="settingsScreen" class="screen panel">
+ <div class="row" style="justify-content:space-between"><h2 class="section-title">설정</h2><button class="secondary" data-home>뒤로</button></div>
+ <div class="row" style="margin:15px 0"><label for="soundSetting">효과음</label><select id="soundSetting"><option value="on">켜기</option><option value="off">끄기</option></select></div>
+ <div class="row" style="margin:15px 0"><label for="difficultySetting">게임 난이도</label><select id="difficultySetting"><option value="normal">기본</option><option value="easy">쉬움 (시간 +10초)</option><option value="hard">도전 (시간 -5초)</option></select></div>
+ <p class="small">난이도 설정은 별점 판정에도 동일하게 적용됩니다.</p>
+</section>
+
+<section id="recordsScreen" class="screen panel">
+ <div class="row" style="justify-content:space-between"><h2 class="section-title">나의 기록</h2><button class="secondary" data-home>뒤로</button></div>
+ <div id="recordsText"></div>
+ <button class="danger" id="resetBtn" style="margin-top:18px">기록 초기화</button>
+</section>
+
+<section id="gameScreen" class="screen">
+ <div class="game-top"><div><strong id="gameStageName">역사 상식 1-1</strong><div class="small" id="gameTheme"></div></div><div class="row"><span class="pill" id="timeLabel">⏱ 60초</span><span class="pill" id="scoreLabel">점수 0</span><button class="secondary" id="quitBtn">나가기</button></div></div>
+ <div class="meter"><div id="progressBar"></div></div>
+ <div class="game-layout">
+  <div><canvas id="gameCanvas" width="800" height="500"></canvas><div class="controls"><button class="secondary" id="leftBtn">◀</button><button class="secondary" id="rightBtn">▶</button></div></div>
+  <div class="side">
+   <div class="panel"><div class="small">획득한 상식</div><div id="factTitle">아이템을 잡아 보세요!</div><div id="factText">상식 아이템을 바구니로 받으면 설명이 여기에 표시됩니다.</div></div>
+   <div class="panel"><div class="small" style="margin-bottom:8px">수집 목표</div><div class="targets" id="targetList"></div></div>
+   <div class="panel"><div class="small">조작 방법</div><div>키보드 ← → 또는 아래 버튼으로 바구니를 움직이세요.</div></div>
+  </div>
+ </div>
+</section>
+</div>
+
+<div class="overlay" id="resultOverlay"><div class="dialog"><h2 id="resultTitle">스테이지 클리어!</h2><div class="bigstars" id="resultStars">⭐⭐⭐</div><p id="resultMessage"></p><div class="row" style="justify-content:center"><button id="nextBtn">다음 스테이지</button><button class="secondary" id="resultHomeBtn">메인 화면</button></div></div></div>
+
+<script>
+// PWA install support
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; });
+window.addEventListener("appinstalled", () => { alert("지식 캐처가 설치되었습니다!"); deferredInstallPrompt = null; });
+function showInstallHelp(){
+  if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.then(()=>{deferredInstallPrompt=null;}); }
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)) alert("iPhone 설치 방법\\n1. Safari에서 이 게임을 여세요.\\n2. 아래 공유 버튼(□↑)을 누르세요.\\n3. ‘홈 화면에 추가’를 선택하세요.");
+  else alert("설치 방법\\n브라우저 메뉴(⋮)에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요.\\n※ HTTPS 주소에서 열어야 설치 메뉴가 나타납니다.");
+}
+const THEMES = [
+ {name:"역사 상식",stages:[
+  ["한국의 역사","세종대왕|조선의 제4대 왕으로 훈민정음 창제를 이끌었다.|훈민정음|한글의 옛 이름으로 1443년에 창제되고 1446년에 반포되었다.|이순신|조선 시대의 장군으로 임진왜란 때 활약했다.|거북선|임진왜란 때 사용된 조선 수군의 군선이다."],
+  ["삼국과 고대 국가","고구려|고구려는 만주와 한반도 북부를 중심으로 발전했다.|백제|백제는 한강 유역에서 성장한 고대 국가다.|신라|신라는 삼국을 통일하는 데 중심 역할을 했다.|발해|고구려 유민 대조영이 세운 국가다."],
+  ["조선과 근현대","임진왜란|1592년에 시작된 일본의 조선 침략 전쟁이다.|병자호란|1636년 청나라가 조선을 침략한 전쟁이다.|3·1 운동|1919년 전국적으로 일어난 독립운동이다.|대한민국 임시정부|1919년 중국 상하이에서 수립되었다."],
+  ["세계 문명","이집트 문명|나일강 유역에서 발달했으며 피라미드로 유명하다.|로마 제국|고대 지중해 세계를 지배한 강력한 제국이었다.|르네상스|유럽에서 고대 문화의 부흥을 추구한 문예 운동이다.|산업혁명|기계와 공장 중심의 생산 방식이 확산된 변화다."],
+  ["세계사의 전환점","제1차 세계대전|1914년부터 1918년까지 이어진 전쟁이다.|제2차 세계대전|1939년부터 1945년까지 이어진 세계 규모의 전쟁이다.|냉전|미국과 소련을 중심으로 대립한 국제 질서다.|베를린 장벽|동서 냉전의 상징으로 1989년 개방되었다."]
+ ]},
+ {name:"과학 상식",stages:[
+  ["물질의 기본","원자|물질을 이루는 기본 입자 단위다.|분자|원자들이 화학 결합으로 이루어진 입자다.|세포|생물체를 이루는 구조적·기능적 기본 단위다.|DNA|유전 정보를 저장하는 핵산이다."],
+  ["힘과 운동","중력|질량을 가진 물체 사이에 작용하는 인력이다.|마찰력|접촉한 두 물체의 상대 운동을 방해하는 힘이다.|관성|물체가 운동 상태를 유지하려는 성질이다.|부력|유체 속 물체에 위쪽으로 작용하는 힘이다."],
+  ["전기와 자기","전류|전하가 이동하는 현상이며 단위는 암페어(A)다.|전압|전하 1쿨롱당 전달되는 에너지이며 단위는 볼트(V)다.|저항|전류의 흐름을 방해하는 정도이며 단위는 옴(Ω)이다.|자기장|자기력이 작용하는 공간이다."],
+  ["지구와 우주","태양계|태양과 그 중력에 묶인 천체들의 체계다.|블랙홀|중력이 매우 강해 빛조차 빠져나오기 어려운 천체다.|은하|별과 가스, 먼지 등이 중력으로 모인 거대한 집단이다.|행성|항성 주위를 공전하며 스스로 빛을 내지 않는 천체다."],
+  ["첨단 과학기술","인공지능|컴퓨터가 학습·추론 등 지능적 작업을 수행하는 기술이다.|양자컴퓨터|양자역학 원리를 이용해 정보를 처리하는 컴퓨터다.|로봇|센서와 구동 장치 등을 이용해 작업을 수행하는 기계다.|반도체|전기 전도도가 도체와 절연체의 중간 특성을 갖는 물질이다."]
+ ]},
+ {name:"생활 상식",stages:[
+  ["영양과 음식","탄수화물|몸의 주요 에너지원으로 쓰이는 영양소다.|단백질|근육과 조직을 구성하고 여러 생명 활동에 관여한다.|비타민|몸의 기능 조절에 필요한 미량 영양소다.|식이섬유|소화되지 않지만 장 건강에 도움을 주는 성분이다."],
+  ["인체와 건강","심장|혈액을 온몸으로 보내는 펌프 역할을 한다.|폐|산소를 받아들이고 이산화탄소를 내보내는 기관이다.|간|영양소 대사와 해독 등 다양한 기능을 수행한다.|수면|신체 회복과 기억 정리에 중요한 생리 활동이다."],
+  ["안전과 응급상황","소화기|초기 화재를 진압하는 데 사용하는 장비다.|심폐소생술|심정지 환자의 혈액 순환을 돕는 응급처치다.|누전차단기|누전 등 이상 전류를 감지해 전원을 차단한다.|안전벨트|차량 충돌 때 탑승자의 부상 위험을 줄인다."],
+  ["돈과 경제","저축|소득 중 일부를 미래를 위해 모으는 것이다.|이자|돈을 빌리거나 맡긴 대가로 발생하는 금액이다.|물가|여러 상품과 서비스 가격의 전반적인 수준이다.|환율|한 나라 통화와 다른 나라 통화의 교환 비율이다."],
+  ["법과 권리","계약서|당사자 사이의 합의 내용을 문서로 기록한 것이다.|저작권|창작물을 만든 사람의 권리를 보호하는 제도다.|개인정보|살아 있는 개인을 알아볼 수 있는 정보다.|소비자 권리|소비자가 안전하고 공정하게 거래할 권리다."]
+ ]},
+ {name:"세계 상식",stages:[
+  ["나라와 수도","대한민국|수도는 서울이다.|일본|수도는 도쿄다.|프랑스|수도는 파리다.|호주|수도는 캔버라다."],
+  ["세계의 문화","김치|한국의 대표적인 발효 음식이다.|초밥|식초로 간을 한 밥에 해산물 등을 곁들인 일본 음식이다.|타코|멕시코에서 유래한 대표적인 음식이다.|사리|인도 등 남아시아에서 입는 전통 의복의 한 종류다."],
+  ["유명한 장소","에펠탑|프랑스 파리에 있는 철골 구조물이다.|만리장성|중국의 여러 시대에 걸쳐 축조된 방어 시설이다.|피라미드|고대 이집트의 대표적인 무덤 건축물이다.|콜로세움|이탈리아 로마에 있는 고대 원형 경기장이다."],
+  ["언어와 지리","영어|세계 여러 지역에서 국제 공용어로 널리 쓰인다.|아랍어|중동과 북아프리카 여러 나라에서 사용된다.|적도|지구를 북반구와 남반구로 나누는 위도 0도 선이다.|경도|본초 자오선을 기준으로 동서 위치를 나타내는 좌표다."],
+  ["국제사회","UN|국제 평화와 협력을 위해 설립된 국제기구다.|WHO|국제 보건 분야를 담당하는 유엔 전문기구다.|유네스코|교육·과학·문화 분야의 국제 협력을 추진한다.|올림픽|국제올림픽위원회가 주관하는 국제 종합 스포츠 대회다."]
+ ]},
+ {name:"문화·스포츠 상식",stages:[
+  ["인기 스포츠","축구|각 팀 11명이 손을 제외한 신체 부위로 공을 다루는 경기다.|야구|공격 팀이 타격과 주루로 득점을 겨루는 경기다.|농구|상대 팀 골대에 공을 넣어 득점하는 경기다.|배구|네트 너머로 공을 보내 바닥에 떨어뜨리는 경기다."],
+  ["국제 스포츠 대회","올림픽|여름과 겨울 대회로 나뉘어 열린다.|월드컵|국제축구연맹이 주관하는 축구 국가대표 대회다.|아시안게임|아시아 국가와 지역이 참가하는 종합 스포츠 대회다.|마라톤|정식 거리는 42.195km다."],
+  ["예술과 음악","피아노|건반을 눌러 해머가 현을 치는 악기다.|바이올린|활로 현을 문질러 소리를 내는 현악기다.|모나리자|레오나르도 다 빈치가 그린 유명한 초상화다.|교향곡|관현악을 위해 작곡된 여러 악장의 음악 형식이다."],
+  ["말과 표현","가는 말이 고와야 오는 말이 곱다|상대에게 좋게 말해야 좋은 말을 듣는다는 뜻이다.|전화위복|화가 바뀌어 오히려 복이 된다는 뜻이다.|고진감래|고생 끝에 즐거움이 온다는 뜻이다.|동문서답|질문과 관계없는 엉뚱한 대답을 한다는 뜻이다."],
+  ["종합 상식 도전","윤년|보통 4년에 한 번 2월이 29일까지 있는 해다.|광합성|식물이 빛에너지를 이용해 유기물을 만드는 과정이다.|GPS|위성 신호로 위치와 시간 정보를 계산하는 시스템이다.|저작인격권|저작자의 인격적 이익을 보호하는 저작권의 한 부분이다."]
+ ]}
+];
+const SKINS=[{name:"기본 바구니",emoji:"🧺",need:0},{name:"쇼핑 카트",emoji:"🛒",need:8},{name:"선물 상자",emoji:"🎁",need:18},{name:"우주 캡슐",emoji:"🚀",need:35},{name:"황금 바구니",emoji:"🏆",need:60}];
+const TOTAL=25;
+const defaults={best:{},unlocked:0,skin:0,selected:0,sound:"on",difficulty:"normal"};
+let save;try{save={...defaults,...JSON.parse(localStorage.getItem("knowledgeCatcherSave")||"{}")}}catch(e){save={...defaults}}
+function persist(){localStorage.setItem("knowledgeCatcherSave",JSON.stringify(save));updateHeader()}
+function stageData(index){let ti=Math.floor(index/5),si=index%5;return {index,theme:THEMES[ti],themeIndex:ti,stageIndex:si,title:THEMES[ti].stages[si][0],items:THEMES[ti].stages[si][1].split("|").reduce((a,v,i,arr)=>{if(i%2===0)a.push({name:v,desc:arr[i+1]});return a},[])}}
+function starsFor(remain,total){let ratio=remain/total;return ratio>=.5?3:ratio>=.25?2:1}
+function bestStars(i){return save.best[i]?.stars||0}
+function totalStars(){return Object.values(save.best).reduce((n,v)=>n+v.stars,0)}
+function updateHeader(){document.getElementById("headerStats").textContent=`⭐ ${totalStars()}개 · 진행 ${Math.min(save.unlocked+1,25)}/25`;document.getElementById("selectedLabel").textContent=`선택: ${stageData(save.selected).theme.name} ${Math.floor(save.selected/5)+1}-${save.selected%5+1}`;document.getElementById("unlockLabel").textContent=`해금: ${Math.min(save.unlocked+1,25)} / 25`}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function starsText(n){return "★".repeat(n)+"☆".repeat(3-n)}
+function renderStages(){let root=document.getElementById("stageList");root.innerHTML="";THEMES.forEach((theme,ti)=>{let block=document.createElement("div");block.className="theme-block";let head=document.createElement("div");head.className="theme-head";head.innerHTML=`<span>${ti+1}. ${theme.name}</span><span class="small">${theme.stages.filter((_,si)=>bestStars(ti*5+si)>0).length}/5 클리어</span>`;block.append(head);let grid=document.createElement("div");grid.className="stage-grid";theme.stages.forEach((st,si)=>{let i=ti*5+si,unlocked=i<=save.unlocked,b=document.createElement("button");b.className="stage-btn"+(unlocked?"":" locked");b.disabled=!unlocked;b.innerHTML=`<b>${ti+1}-${si+1}</b><span class="stars">${starsText(bestStars(i))}</span><span style="font-size:10px">${unlocked?st[0]:"🔒 잠김"}</span>`;b.onclick=()=>{save.selected=i;persist();updateHeader();showScreen("home")};grid.append(b)});block.append(grid);root.append(block)})}
+function renderSkins(){let root=document.getElementById("skinList");root.innerHTML="";SKINS.forEach((s,i)=>{let unlocked=totalStars()>=s.need,b=document.createElement("div");b.className="skin"+(save.skin===i?" selected":"");b.innerHTML=`<div class="emoji">${s.emoji}</div><b>${s.name}</b><div class="small">${s.need===0?"기본 제공":unlocked?"해금 완료":`별 ${s.need}개 필요`}</div>`;b.onclick=()=>{if(unlocked){save.skin=i;persist();renderSkins()} };root.append(b)})}
+function renderRecords(){let done=Object.entries(save.best).filter(([i,v])=>v.stars>0);document.getElementById("recordsText").innerHTML=`<p>총 별점: <b style="color:#ffd166">${totalStars()}개</b></p><p>클리어한 스테이지: <b>${done.length}/25</b></p><p>해금된 스테이지: <b>${Math.min(save.unlocked+1,25)}/25</b></p>`+(done.length?done.sort((a,b)=>+a[0]-+b[0]).map(([i,v])=>`<div class="theme-block">${stageData(+i).theme.name} ${Math.floor(+i/5)+1}-${(+i%5)+1} · ${starsText(v.stars)} · 최고 ${v.time}초 남김</div>`).join(""):"<p class='small'>아직 기록이 없습니다. 첫 스테이지에 도전해 보세요!</p>")}
+document.getElementById("stageMenuBtn").onclick=()=>{renderStages();showScreen("stageScreen")};
+document.getElementById("skinMenuBtn").onclick=()=>{renderSkins();showScreen("skinScreen")};
+document.getElementById("settingsBtn").onclick=()=>{document.getElementById("soundSetting").value=save.sound;document.getElementById("difficultySetting").value=save.difficulty;showScreen("settingsScreen")};
+document.getElementById("recordsBtn").onclick=()=>{renderRecords();showScreen("recordsScreen")};
+ document.getElementById("installAppBtn").onclick=showInstallHelp;
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>showScreen("home"));
+document.getElementById("soundSetting").onchange=e=>{save.sound=e.target.value;persist()};
+document.getElementById("difficultySetting").onchange=e=>{save.difficulty=e.target.value;persist()};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("모든 별점과 진행 기록을 초기화할까요?")){localStorage.removeItem("knowledgeCatcherSave");save={...defaults,best:{}};persist();renderRecords()}};
+let game=null,raf=0,last=0,keys={left:false,right:false};
+const canvas=document.getElementById("gameCanvas"),ctx=canvas.getContext("2d");
+const W=800,H=500;
+function startGame(){let d=stageData(save.selected),baseTime=60-d.stageIndex*4,globalLevel=d.index;let time=baseTime+(save.difficulty==="easy"?10:save.difficulty==="hard"?-5:0);let target=3+d.stageIndex;game={data:d,time,totalTime:time,score:0,remaining:time,items:d.items.map(x=>({...x,got:0})),objects:[],basketX:W/2,basketW:100,basketY:H-55,speed:7-d.stageIndex*.45-globalLevel*.035,spawn:0,elapsed:0,running:true,seen:[],lastFact:null};document.getElementById("gameStageName").textContent=`${d.theme.name} ${d.themeIndex+1}-${d.stageIndex+1}: ${d.title}`;document.getElementById("gameTheme").textContent=`목표: 각 상식 ${target}개 수집`;document.getElementById("factTitle").textContent="아이템을 잡아 보세요!";document.getElementById("factText").textContent="상식 아이템을 바구니로 받으면 설명이 여기에 표시됩니다.";document.getElementById("targetList").innerHTML=game.items.map((x,i)=>`<div class="target" id="target${i}">${x.name}<br><b>0/${target}</b></div>`).join("");showScreen("gameScreen");last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+document.getElementById("startBtn").onclick=startGame;
+function drawBackground(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#18334e");g.addColorStop(.72,"#456477");g.addColorStop(1,"#1b3540");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle="#d8e8ef22";for(let i=0;i<8;i++){let x=i*115-15,h=80+(i*47)%140;ctx.fillRect(x,H-95-h,75,h);ctx.fillStyle="#f7d98a44";for(let y=H-85-h;y<H-110;y+=24)for(let xx=x+12;xx<x+65;xx+=22)ctx.fillRect(xx,y,8,10);ctx.fillStyle="#d8e8ef22"}ctx.fillStyle="#203344";ctx.fillRect(0,H-85,W,85);ctx.fillStyle="#ffffff25";for(let x=0;x<W;x+=55)ctx.fillRect(x,H-40,28,3)}
+function draw(){drawBackground();game.objects.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#ffffff99";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="#102033";ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.label.slice(0,3),0,0);ctx.restore()});let skin=SKINS[save.skin];ctx.font="48px serif";ctx.textAlign="center";ctx.fillText(skin.emoji,game.basketX,game.basketY+10);ctx.fillStyle="#ffffff33";ctx.fillRect(game.basketX-55,game.basketY+20,110,5)}
+const COLORS=["#f4a261","#72d6c2","#e9c46a","#cdb4db"];const LABEL_COLORS=["#b95b28","#167a6a","#9a7010","#73518c"];
+function spawnObject(){let idx=(game.elapsed*7+Math.floor(Math.random()*4))%4;idx=Math.floor(idx);let item=game.items[idx];game.objects.push({idx,x:35+Math.random()*(W-70),y:-25,r:25,vy:2.2+game.data.stageIndex*.38+game.data.index*.08,label:item.name,color:COLORS[idx]})}
+function loop(now){if(!game||!game.running)return;let dt=Math.min((now-last)/1000,.05);last=now;game.remaining-=dt;game.elapsed+=dt;game.spawn+=dt;let target=3+game.data.stageIndex;if(game.spawn>.95-game.data.stageIndex*.08){spawnObject();game.spawn=0}if(keys.left)game.basketX-=game.speed*60*dt;if(keys.right)game.basketX+=game.speed*60*dt;game.basketX=Math.max(55,Math.min(W-55,game.basketX));for(let i=game.objects.length-1;i>=0;i--){let o=game.objects[i];o.y+=o.vy*60*dt;if(o.y>game.basketY-8&&o.y<game.basketY+30&&Math.abs(o.x-game.basketX)<65){let item=game.items[o.idx];if(item.got<target){item.got++;game.score+=10;game.lastFact=item;document.getElementById("factTitle").textContent=`📘 ${item.name}`;document.getElementById("factText").textContent=item.desc;document.getElementById("target"+o.idx).innerHTML=`${item.name}<br><b>${item.got}/${target}</b>`}game.objects.splice(i,1)}else if(o.y>H+30)game.objects.splice(i,1)}let got=game.items.reduce((a,x)=>a+x.got,0),need=target*4;document.getElementById("timeLabel").textContent=`⏱ ${Math.max(0,Math.ceil(game.remaining))}초`;document.getElementById("scoreLabel").textContent=`점수 ${game.score}`;document.getElementById("progressBar").style.width=`${got/need*100}%`;draw();if(game.items.every(x=>x.got>=target)){finish(true);return}if(game.remaining<=0){finish(false);return}raf=requestAnimationFrame(loop)}
+function finish(clear){game.running=false;cancelAnimationFrame(raf);let overlay=document.getElementById("resultOverlay"),stars=clear?starsFor(game.remaining,game.totalTime):0;document.getElementById("resultTitle").textContent=clear?"스테이지 클리어!":"시간 종료";document.getElementById("resultStars").textContent=clear?"★".repeat(stars)+"☆".repeat(3-stars):"☆☆☆";let old=save.best[game.data.index];if(clear&&(!old||stars>old.stars||(stars===old.stars&&game.remaining>old.time))){save.best[game.data.index]={stars,time:Math.ceil(game.remaining),score:game.score}}if(clear)save.unlocked=Math.max(save.unlocked,Math.min(game.data.index+1,24));persist();document.getElementById("resultMessage").textContent=clear?`남은 시간 ${Math.ceil(game.remaining)}초 · 점수 ${game.score}점 · 최고 별점 ${starsText(bestStars(game.data.index))}`:`점수 ${game.score}점. 목표 수집량을 모두 채우지 못했어요. 다시 도전해 보세요.`;let next=document.getElementById("nextBtn");next.style.display=clear&&game.data.index<24?"inline-block":"none";next.onclick=()=>{save.selected=Math.min(game.data.index+1,24);persist();overlay.classList.remove("show");startGame()};overlay.classList.add("show")}
+document.getElementById("quitBtn").onclick=()=>{if(confirm("게임을 종료하고 메인 화면으로 돌아갈까요?")){game.running=false;cancelAnimationFrame(raf);document.getElementById("resultOverlay").classList.remove("show");showScreen("home")}};
+document.getElementById("resultHomeBtn").onclick=()=>{document.getElementById("resultOverlay").classList.remove("show");showScreen("home")};
+function setKey(dir,val){keys[dir]=val}
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){keys.left=true;e.preventDefault()}if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){keys.right=true;e.preventDefault()}});
+document.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false});
+window.addEventListener("blur",()=>{keys.left=keys.right=false});
+function bindHold(id,dir){let b=document.getElementById(id);b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(dir,true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>setKey(dir,false)))}
+bindHold("leftBtn","left");bindHold("rightBtn","right");
+canvas.addEventListener("pointerdown",e=>{if(!game||!game.running)return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;game.basketX=x});
+canvas.addEventListener("pointermove",e=>{if(e.buttons&&game&&game.running){let r=canvas.getBoundingClientRect();game.basketX=(e.clientX-r.left)/r.width*W}});
+updateHeader();
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Service worker 등록 실패:",err))); }
+</script>
+</body>
+</html>
