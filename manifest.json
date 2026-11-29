@@ -1,0 +1,10 @@
+{
+  "name": "지식 캐처",
+  "short_name": "지식 캐처",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111827",
+  "theme_color": "#111827"
+}
